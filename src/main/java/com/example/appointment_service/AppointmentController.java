@@ -1,12 +1,17 @@
-package com.example.appointmentservice.controller; // sửa theo package của bạn
+package com.example.appointmentservice.controller; // sửa theo package thực tế của bạn
 
+import com.example.appointmentservice.dto.ApiResponseError;
+import com.example.appointmentservice.dto.AppointmentRequest;
 import com.example.appointmentservice.service.AppointmentService;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/appointments")
+@RequestMapping("/api/v1/appointments")
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
@@ -15,8 +20,12 @@ public class AppointmentController {
         this.appointmentService = appointmentService;
     }
 
-    @GetMapping("/book")
-    public String bookAppointment() {
-        return appointmentService.addAppointment();
+    @PostMapping
+    public ResponseEntity<?> addAppointment(@RequestBody AppointmentRequest request) {
+        Object result = appointmentService.addAppointment(request);
+        if (result instanceof ApiResponseError error) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
+        }
+        return ResponseEntity.ok(result);
     }
 }
